@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deadline Overload Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1f2a44;--muted:#6b7280;--line:#e5e7eb;--g:#2e9e6b;--r:#d64545;--gbg:#dff3e9;--abg:#fdeccb;--rbg:#f8dcdc;--t1:#1f2a44;--t2:#4f7cac;--t3:#7fb3a5;--t4:#c9a46a;--t5:#b6bcc8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#171e2e;--text:#e8ecf4;--muted:#9aa3b5;--line:#2a3347;--g:#4cc38a;--r:#ef6b6b;--gbg:#1c3b2e;--abg:#473817;--rbg:#4a2323;--t1:#8fb4ff;--t2:#5f8fc4;--t3:#6fb09f;--t4:#c9a46a;--t5:#6b7385;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#171e2e;--text:#e8ecf4;--muted:#9aa3b5;--line:#2a3347;--g:#4cc38a;--r:#ef6b6b;--gbg:#1c3b2e;--abg:#473817;--rbg:#4a2323;--t1:#8fb4ff;--t2:#5f8fc4;--t3:#6fb09f;--t4:#c9a46a;--t5:#6b7385;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:22px;margin:0 0 2px;font-weight:600}
+h2{font-size:14px;font-weight:600;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 14px}
+input,select,button{font:inherit;color:var(--text)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+input[type=range]{width:140px;padding:0;accent-color:var(--t2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
+.bar label{color:var(--muted);display:flex;align-items:center;gap:8px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+details.card{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+.form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.form input{width:140px}.form #fd{width:150px}.form #fh{width:110px}
+.msg{min-height:20px;color:var(--muted);margin:2px 0 6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tab{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--muted)}
+.tab.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.k,.s{color:var(--muted);font-size:12px}
+.v{font-size:24px;font-weight:600;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+.hm{display:grid;grid-template-columns:84px repeat(7,1fr);gap:3px;align-items:center}
+.hh{text-align:center;color:var(--muted);font-size:11px}
+.wl{color:var(--muted);font-size:11px;white-space:nowrap}
+.c{position:relative;height:26px;border:0;border-radius:5px;font-size:11px;cursor:pointer;color:var(--text);padding:0}
+.c.Light{background:var(--gbg)}.c.Busy{background:var(--abg)}.c.Overload{background:var(--rbg);font-weight:600}.c.Z{background:var(--line);opacity:.55}
+.c.sel{outline:2px solid var(--text)}
+.c i{position:absolute;top:1px;right:3px;font-style:normal;font-size:9px;color:var(--muted)}
+.det{margin-top:10px;color:var(--muted);font-size:13px;min-height:38px}
+.det b{color:var(--text)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;color:var(--muted);font-size:12px}
+.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--line)}
+.leg .Light:before{background:var(--gbg)}.leg .Busy:before{background:var(--abg)}.leg .Overload:before{background:var(--rbg)}
+svg{width:100%;height:auto;display:block}
+.gl{stroke:var(--line);stroke-width:1}.ax{fill:var(--muted);font-size:10px}
+.ln{fill:none;stroke:var(--text);stroke-width:2}.cp{stroke:var(--r);stroke-dasharray:5 4;stroke-width:1.5}
+.dg{fill:var(--g)}.dr{fill:var(--r)}.cl{fill:var(--r);font-size:10px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.chip{padding:2px 8px;border-radius:999px;font-size:12px}
+.chip.Light{background:var(--gbg)}.chip.Busy{background:var(--abg)}.chip.Overload{background:var(--rbg)}
+.flt{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.apply{background:var(--text);color:var(--card);border:0;border-radius:8px;padding:4px 12px;cursor:pointer}
+.how p{margin:0 0 10px;max-width:70ch}
+.note{color:var(--muted);font-size:12px;margin-top:16px}
+.tl{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px;margin-top:6px}
+.tl span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Deadline Overload Planner</h1>
+  <p class="sub">Semester workload across all subjects · interactive demo of the Power BI dashboard</p>
+
+  <div class="bar">
+    <label>Daily capacity <input id="cap" type="range" min="2" max="8" step="0.5" value="4"> <b id="capv">4 h/day</b></label>
+    <button class="btn" id="reset">Reset sample data</button>
+  </div>
+  <details class="card">
+    <summary>Add a deadline (what-if)</summary>
+    <div class="form">
+      <input id="fs" list="subs" placeholder="Subject">
+      <datalist id="subs"></datalist>
+      <input id="ft" placeholder="Title, e.g. Quiz 3">
+      <select id="fy"></select>
+      <input id="fd" type="date">
+      <input id="fh" type="number" min="0.5" step="0.5" placeholder="Hours (optional)">
+      <button class="btn" id="add">Add</button>
+    </div>
+  </details>
+  <div class="msg" id="msg"></div>
+
+  <div class="tabs">
+    <button class="tab" data-t="overview">Workload overview</button>
+    <button class="tab" data-t="clashes">Clashes by subject</button>
+    <button class="tab" data-t="resched">Reschedule suggestions</button>
+    <button class="tab" data-t="how">How it works</button>
+  </div>
+  <div id="view"></div>
+  <p class="note">Web version of the dashboard, using the same data and scoring logic as the Python pipeline. It is not a Power BI file. Effort hours and prep windows are estimates.</p>
+</div>
+
+<script>
+const DATA=[["Python Lab","Assignment 1","Assignment","2026-09-15",4.3],["Data Structures","Assignment 1","Assignment","2026-09-16",3.6],["Machine Learning","Assignment 1","Assignment","2026-09-17",3.8],["Data Structures","Quiz 1","Quiz","2026-09-21",1.7],["Data Structures","Assignment 2","Assignment","2026-09-22",4.5],["Python Lab","Assignment 2","Assignment","2026-09-24",4.3],["Operating Systems","Assignment 1","Assignment","2026-09-25",4.3],["Python Lab","Lab record 1","Lab Record","2026-09-25",2.9],["DBMS","Quiz 1","Quiz","2026-09-28",1.9],["Machine Learning","Assignment 2","Assignment","2026-09-29",3.6],["Machine Learning","Quiz 1","Quiz","2026-09-30",2.4],["Python Lab","Lab record 2","Lab Record","2026-10-09",2.6],["Probability & Stats","Quiz 1","Quiz","2026-10-09",2.1],["Machine Learning","Assignment 3","Assignment","2026-10-14",3.4],["DBMS","Quiz 2","Quiz","2026-10-15",2.2],["Probability & Stats","Quiz 2","Quiz","2026-10-16",2.0],["Probability & Stats","Assignment 1","Assignment","2026-10-20",4.4],["Operating Systems","Quiz 1","Quiz","2026-10-20",2.2],["DBMS","Assignment 1","Assignment","2026-10-23",3.5],["Python Lab","Lab record 3","Lab Record","2026-10-23",3.7],["Operating Systems","Mid-sem exam","Exam","2026-10-28",11.8],["Machine Learning","Mid-sem exam","Exam","2026-10-29",12.5],["Data Structures","Mid-sem exam","Exam","2026-10-30",10.7],["Python Lab","Mid-sem exam","Exam","2026-10-30",13.7],["DBMS","Mid-sem exam","Exam","2026-11-03",11.6],["Data Structures","Quiz 2","Quiz","2026-11-03",2.1],["Probability & Stats","Mid-sem exam","Exam","2026-11-04",10.8],["Python Lab","Lab record 4","Lab Record","2026-11-06",3.6],["Machine Learning","Quiz 2","Quiz","2026-11-06",1.8],["Python Lab","Quiz 1","Quiz","2026-11-11",2.5],["Python Lab","Quiz 2","Quiz","2026-11-16",2.2],["Operating Systems","Quiz 2","Quiz","2026-11-16",1.8],["DBMS","Assignment 2","Assignment","2026-11-16",3.3],["Probability & Stats","Assignment 2","Assignment","2026-11-19",4.8],["Python Lab","Lab record 5","Lab Record","2026-11-20",3.6],["DBMS","Assignment 3","Assignment","2026-11-24",4.6],["Data Structures","Assignment 3","Assignment","2026-11-27",3.4],["Operating Systems","Assignment 2","Assignment","2026-11-27",4.5],["Probability & Stats","Assignment 3","Assignment","2026-12-03",3.5],["Operating Systems","Course project","Project","2026-12-04",18.2],["Python Lab","Lab record 6","Lab Record","2026-12-04",3.2],["Operating Systems","Assignment 3","Assignment","2026-12-08",4.0],["Python Lab","Assignment 3","Assignment","2026-12-10",3.9],["Operating Systems","End-sem exam","Exam","2026-12-15",14.5],["DBMS","End-sem exam","Exam","2026-12-16",13.4],["Machine Learning","Course project","Project","2026-12-17",18.6],["Data Structures","Course project","Project","2026-12-17",17.7],["DBMS","Course project","Project","2026-12-18",13.3],["Probability & Stats","End-sem exam","Exam","2026-12-18",12.3],["Machine Learning","End-sem exam","Exam","2026-12-21",12.6],["Python Lab","End-sem exam","Exam","2026-12-21",11.2],["Data Structures","End-sem exam","Exam","2026-12-22",12.0]];
+/*CORE_START*/
+const TYPES={"Exam":[12,7,0],"Project":[15,10,1],"Assignment":[4,4,1],"Lab Record":[3,3,1],"Quiz":[2,2,1]};
+const DAY=864e5;
+const num=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])/DAY};
+const wdOf=n=>(n+3)%7;
+const win=it=>TYPES[it.type][1];
+function spread(due,h,w){const o=[];for(let i=0;i<w;i++)o.push([due-i,h/w]);return o}
+function compute(items,cap){
+  const load=new Map();
+  items.forEach(it=>spread(it.due,it.hrs,win(it)).forEach(([d,h])=>load.set(d,(load.get(d)||0)+h)));
+  let lo=Infinity,hi=-Infinity;
+  load.forEach((v,d)=>{if(d<lo)lo=d});
+  items.forEach(it=>{if(it.due>hi)hi=it.due});
+  const start=lo-wdOf(lo),end=hi+(6-wdOf(hi));
+  const dueMap=new Map();
+  items.forEach(it=>{if(!dueMap.has(it.due))dueMap.set(it.due,[]);dueMap.get(it.due).push(it)});
+  const status=h=>h>cap?'Overload':h>=cap*.5?'Busy':'Light';
+  const daily=[];
+  for(let d=start;d<=end;d++){const l=Math.round((load.get(d)||0)*100)/100;daily.push({d,load:l,due:dueMap.get(d)||[],wk:Math.floor((d-start)/7)+1,wd:wdOf(d),status:status(l)})}
+  const weeks=[];
+  daily.forEach(r=>{
+    const w=weeks[r.wk-1]||(weeks[r.wk-1]={wk:r.wk,start:r.d,n:0,exams:0,total:0,peak:0,over:0});
+    w.n+=r.due.length;w.exams+=r.due.filter(x=>x.type==='Exam').length;
+    w.total+=r.load;w.peak=Math.max(w.peak,r.load);if(r.status==='Overload')w.over++;
+  });
+  weeks.forEach(w=>w.status=w.over===0?'Manageable':w.over===1?'Heavy':'Overloaded');
+  return{load,lo,hi,start,end,daily,weeks,cap,byDay:new Map(daily.map(r=>[r.d,r]))};
+}
+function suggest(items,M){
+  const out=[],{load,lo,hi,cap}=M;
+  for(const it of items){
+    if(!TYPES[it.type][2]||(load.get(it.due)||0)<=cap)continue;
+    const w=win(it),old=spread(it.due,it.hrs,w),base=new Map(load);
+    old.forEach(([d,h])=>base.set(d,base.get(d)-h));
+    const before=Math.max(...old.map(([d])=>load.get(d)||0));
+    let best=null;
+    for(let s=-7;s<=7;s++){
+      const nd=it.due+s;
+      if(s===0||wdOf(nd)>=5||nd>hi)continue;
+      const nw=spread(nd,it.hrs,w);
+      if(Math.min(...nw.map(x=>x[0]))<lo)continue;
+      const after=Math.max(...nw.map(([d,h])=>(base.get(d)||0)+h));
+      const k0=Math.round(after*100)/100,k1=Math.abs(s);
+      if(!best||k0<best.k0||(k0===best.k0&&k1<best.k1))best={k0,k1,nd,s,after};
+    }
+    if(best&&best.after<before-0.05)out.push({it,to:best.nd,shift:best.s,before,after:best.after});
+  }
+  return out;
+}
+/*CORE_END*/
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>new Date(n*DAY).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',timeZone:'UTC'});
+const fmtS=n=>new Date(n*DAY).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
+const f1=x=>(Math.round(x*10)/10).toFixed(1);
+const fresh=()=>DATA.map((r,i)=>({id:i+1,subject:r[0],title:r[1],type:r[2],due:num(r[3]),hrs:r[4]}));
+let items=fresh(),uid=items.length,cap=4,tab='overview',sel=null,subj='All',typ='All',msg='',M,S;
+const TCOL=['Exam','Project','Assignment','Lab Record','Quiz'];
+
+function vOverview(){
+  const over=M.daily.filter(r=>r.status==='Overload');
+  const bw=M.weeks.reduce((a,b)=>b.peak>a.peak?b:a);
+  const today=Math.floor(Date.now()/DAY),nx=over.find(r=>r.d>=today);
+  const cards=[
+    ['Total deadlines',items.length,'across '+new Set(items.map(i=>i.subject)).size+' subjects'],
+    ['Overload days',over.length,'above '+cap+' h/day'],
+    ['Busiest week','Wk '+bw.wk,'peak '+f1(bw.peak)+' h · from '+fmtS(bw.start)],
+    ['Days to next crunch',nx?(nx.d-today):'None',nx?fmt(nx.d):'no overload days ahead']
+  ].map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div></div>`).join('');
+  let h='<div class="hm"><div></div>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="hh">${x}</div>`).join('');
+  M.weeks.forEach(w=>{
+    h+=`<div class="wl">Wk ${w.wk} · ${fmtS(w.start)}</div>`;
+    for(let i=0;i<7;i++){
+      const r=M.byDay.get(w.start+i),cls=r.load===0?'Z':r.status;
+      h+=`<button class="c ${cls}${sel===r.d?' sel':''}" data-cell="${r.d}">${r.load>0?f1(r.load):''}${r.due.length?`<i>${r.due.length}</i>`:''}</button>`;
+    }
+  });
+  h+='</div>';
+  let det='Click any day to see its load and what is due. The small number in a corner is how many deadlines fall on that day.';
+  if(sel!=null&&M.byDay.has(sel)){
+    const r=M.byDay.get(sel);
+    const prep=items.filter(it=>sel<=it.due&&sel>it.due-win(it)).map(it=>`${esc(it.title)} (${esc(it.subject)}) ${f1(it.hrs/win(it))} h`);
+    det=`<b>${fmt(r.d)}</b> · ${f1(r.load)} h needed · ${r.status}`+
+      (r.due.length?`<br>Due: ${r.due.map(x=>esc(x.title)+' ('+esc(x.subject)+')').join(', ')}`:'')+
+      (prep.length?`<br>Prep load: ${prep.join(' + ')}`:'');
+  }
+  const n=M.weeks.length,W=560,H=230,L=30,R=12,T=14,B=26;
+  const mx=Math.max(cap,...M.weeks.map(w=>w.peak))*1.1;
+  const X=i=>L+(n<2?0:(W-L-R)*i/(n-1)),Y=v=>H-B-(H-T-B)*v/mx;
+  let g='';
+  for(let v=0;v<=mx;v+=2)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-6}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  M.weeks.forEach((w,i)=>{if(n<=18||i%2===0)g+=`<text class="ax" x="${X(i)}" y="${H-8}" text-anchor="middle">${w.wk}</text>`});
+  const pts=M.weeks.map((w,i)=>`${X(i)},${Y(w.peak)}`).join(' ');
+  g+=`<line class="cp" x1="${L}" x2="${W-R}" y1="${Y(cap)}" y2="${Y(cap)}"/><text class="cl" x="${W-R}" y="${Y(cap)-5}" text-anchor="end">capacity ${cap} h</text>`;
+  g+=`<polyline class="ln" points="${pts}"/>`+M.weeks.map((w,i)=>`<circle class="${w.peak>cap?'dr':'dg'}" cx="${X(i)}" cy="${Y(w.peak)}" r="4"><title>Wk ${w.wk}: peak ${f1(w.peak)} h, ${w.status}</title></circle>`).join('');
+  return `<div class="cards">${cards}</div>
+  <div class="grid2">
+    <div class="card"><h2>Daily workload heatmap (hours needed per day)</h2>${h}
+      <div class="leg"><span class="Light">Light &lt; ${cap/2} h</span><span class="Busy">Busy up to ${cap} h</span><span class="Overload">Overload &gt; ${cap} h</span></div>
+      <div class="det">${det}</div></div>
+    <div class="card"><h2>Peak daily load per week vs capacity</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly peak load against capacity">${g}</svg>
+      <div class="s">X axis: week number. Red dots are weeks where the busiest day exceeds capacity.</div></div>
+  </div>`;
+}
+
+function vClashes(){
+  const subs=['All',...[...new Set(items.map(i=>i.subject))].sort()];
+  const opt=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  const fl=items.filter(i=>(subj==='All'||i.subject===subj)&&(typ==='All'||i.type===typ)).sort((a,b)=>a.due-b.due||a.id-b.id);
+  const n=M.weeks.length,cnt=Array.from({length:n},()=>({}));
+  fl.forEach(i=>{const w=Math.floor((i.due-M.start)/7);if(cnt[w])cnt[w][i.type]=(cnt[w][i.type]||0)+1});
+  const tot=cnt.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),mx=Math.max(1,...tot);
+  const W=560,H=220,L=26,R=8,T=10,B=24,sl=(W-L-R)/n,bw=sl*.7;
+  const Y=v=>H-B-(H-T-B)*v/mx;
+  let g='';
+  for(let v=0;v<=mx;v+=Math.max(1,Math.ceil(mx/5)))g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-5}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  cnt.forEach((o,i)=>{
+    let y=0;const x=L+sl*i+(sl-bw)/2;
+    TCOL.forEach((t,k)=>{const c=o[t]||0;if(!c)return;g+=`<rect x="${x}" y="${Y(y+c)}" width="${bw}" height="${Y(y)-Y(y+c)}" style="fill:var(--t${k+1})"><title>Wk ${i+1} · ${t}: ${c}</title></rect>`;y+=c});
+    if(n<=18||i%2===0)g+=`<text class="ax" x="${x+bw/2}" y="${H-8}" text-anchor="middle">${i+1}</text>`;
+  });
+  const leg=TCOL.map((t,k)=>`<span style="--c:var(--t${k+1})">${t}</span>`).join('');
+  const rows=fl.map(i=>{const r=M.byDay.get(i.due);return `<tr><td>${esc(i.subject)}</td><td>${esc(i.title)}</td><td>${i.type}</td><td>${fmt(i.due)}</td><td>${f1(r.load)} h</td><td><span class="chip ${r.status}">${r.status}</span></td><td>${r.due.length}</td></tr>`}).join('');
+  return `<div class="flt"><label>Subject <select id="fsub">${opt(subs,subj)}</select></label><label>Type <select id="ftyp">${opt(['All',...TCOL],typ)}</select></label></div>
+  <div class="card" style="margin-bottom:10px"><h2>Deadlines per week by type</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Deadlines per week by type">${g}</svg><div class="tl">${leg}</div></div>
+  <div class="card"><h2>Deadlines (${fl.length})</h2><div class="sc"><table><thead><tr><th>Subject</th><th>Title</th><th>Type</th><th>Due</th><th>Load that day</th><th>Status</th><th>Due same day</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No deadlines match.</td></tr>'}</tbody></table></div></div>`;
+}
+
+function vResched(){
+  const avg=S.length?S.reduce((a,s)=>a+s.before-s.after,0)/S.length:0;
+  const rows=S.map(s=>`<tr><td>${esc(s.it.subject)}</td><td>${esc(s.it.title)}</td><td>${s.it.type}</td><td>${fmt(s.it.due)}</td><td>${fmt(s.to)}</td><td>${s.shift>0?'+':''}${s.shift} d</td><td>${f1(s.before)} → ${f1(s.after)} h</td><td><button class="apply" data-apply="${s.it.id}">Apply</button></td></tr>`).join('');
+  return `<div class="cards" style="grid-template-columns:repeat(2,1fr)"><div class="card"><div class="k">Suggested date changes</div><div class="v">${S.length}</div><div class="s">movable deadlines on overload days</div></div>
+  <div class="card"><div class="k">Average peak reduction</div><div class="v">${f1(avg)} h</div><div class="s">per moved deadline</div></div></div>
+  <div class="card"><h2>Teacher view: better dates</h2><div class="sc"><table><thead><tr><th>Subject</th><th>Title</th><th>Type</th><th>Current due</th><th>Suggested due</th><th>Shift</th><th>Peak in prep window</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8">No movable deadline sits on an overload day at this capacity.</td></tr>'}</tbody></table></div>
+  <div class="s" style="margin-top:8px">Exams are never moved and weekends are skipped. Each suggestion is judged on its own, so apply one and the list recalculates.</div></div>`;
+}
+
+function vHow(){
+  return `<div class="card how"><h2>How the workload score works</h2>
+  <p><b>1. Spread the effort.</b> Every deadline needs some hours (an exam 12, a project 15, an assignment 4, a lab record 3, a quiz 2). Those hours are spread evenly over the prep window before the due date: 7 days for an exam, 10 for a project, 4 for an assignment, 3 for a lab record, 2 for a quiz.</p>
+  <p><b>2. Add up all subjects.</b> Example: a 12 hour exam with a 7 day window needs 1.7 h per day for 7 days. A quiz due in the same week adds 1 h per day on top. The sum is the hours a student needs that day.</p>
+  <p><b>3. Flag overload.</b> A day above the daily capacity (the slider, default 4 h) is an overload day. A week with 2 or more overload days is Overloaded, with 1 it is Heavy.</p>
+  <p><b>4. Suggest dates.</b> For movable deadlines on overload days, the tool tries every weekday within 7 days either side and picks the one that lowers the peak load most.</p>
+  <p>Try it: add a quiz on a busy day, or press Apply on a suggestion, and watch the heatmap change.</p></div>`;
+}
+
+function render(){
+  M=compute(items,cap);S=suggest(items,M);
+  $('#capv').textContent=cap+' h/day';
+  $('#msg').textContent=msg;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  $('#subs').innerHTML=[...new Set(items.map(i=>i.subject))].sort().map(s=>`<option value="${esc(s)}">`).join('');
+  $('#view').innerHTML=({overview:vOverview,clashes:vClashes,resched:vResched,how:vHow})[tab]();
+}
+
+$('#fy').innerHTML=TCOL.map(t=>`<option>${t}</option>`).join('');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;msg='';render()});
+$('#cap').oninput=e=>{cap=+e.target.value;render()};
+$('#reset').onclick=()=>{items=fresh();uid=items.length;cap=4;$('#cap').value=4;sel=null;subj='All';typ='All';msg='Sample data restored.';render()};
+$('#add').onclick=()=>{
+  const s=$('#fs').value.trim(),t=$('#ft').value.trim(),ty=$('#fy').value,d=$('#fd').value,h=parseFloat($('#fh').value);
+  if(!s||!t||!d){msg='Please fill subject, title and date.';return render()}
+  items.push({id:++uid,subject:s,title:t,type:ty,due:num(d),hrs:h>0?h:TYPES[ty][0]});
+  msg='Added “'+t+'”. Everything recalculated.';$('#ft').value='';render();
+};
+$('#view').addEventListener('click',e=>{
+  const c=e.target.closest('[data-cell]');
+  if(c){sel=+c.dataset.cell;return render()}
+  const a=e.target.closest('[data-apply]');
+  if(a){const s=S.find(x=>x.it.id===+a.dataset.apply);if(s){s.it.due=s.to;msg='Moved '+s.it.subject+' – '+s.it.title+' to '+fmt(s.to)+'. Suggestions recalculated.';render()}}
+});
+$('#view').addEventListener('change',e=>{
+  if(e.target.id==='fsub'){subj=e.target.value;render()}
+  if(e.target.id==='ftyp'){typ=e.target.value;render()}
+});
+render();
+</script>
+</body>
+</html>
